@@ -1,5 +1,6 @@
 Some sites need a harvester: a Shape harvester (Stellar's guide names Target, Bandai and
-SportChekCa) or a captcha harvester. [Stellar's guide](https://guides.stellaraio.com/stellar)
+SportChekCa, and those are the three sites the app's own schemas let a harvester be made for) or
+a captcha harvester. [Stellar's guide](https://guides.stellaraio.com/stellar)
 has a page per site that says which modes need one.
 
 ## Shape harvesters are tasks
@@ -25,6 +26,22 @@ start a harvester. That was wrong.
    says "Starting" and, some seconds later, "Sufficient cookies available, waiting...".
 3. Start the tasks, then read `group_statuses`.
 
+`start_tasks` and `restart_tasks` look for you as well, after the fact. When the tasks are of a
+site a Shape harvester can be made for and none for it is running, they are started all the same
+and the answer says so under `hints`; a start is never held back or refused for it. The look
+costs one status read for each harvester group, and the API allows 60 a minute, so it is kept
+small: nothing is read for any other site, reading stops at the first harvester found running
+for the site, a harvester seen running is not read again for a minute, and the look spends at
+most 30 status reads a minute and fifteen seconds. When it cannot find out, the hint says that
+instead. An answer without `hints` is no promise of cookies: `group_statuses` says what the
+tasks wait for.
+
+Target has a mode of its own that signs an account in (`login`). Stellar's guide says that a
+login task alone does not make a harvester produce cookies: it advises starting a shipping or
+pickup task first, letting the harvester make a few cookies, and signing one account in after
+that. Through the connector a `login` task was started once, with a profile and no account
+named, and said "Account Not Found" at once; one that signs in was not run.
+
 ## What the tasks say
 
 | A task says | What it means | What to do |
@@ -47,7 +64,9 @@ makes cookies for (`siteName`), its browser (`shapeBrowser`), cookies per task
 (`cookiesPerTask`), a start and an end time, and its proxy group. `edit_tasks` changes them,
 `create_tasks` makes one more harvester inside an existing harvester group, and `delete_tasks`
 removes one. A browser the schema's choices do not name (one chosen in the macOS app was seen)
-is set with `strict=false`.
+is set with `strict=false`: the refusal lists the choices and says so, and with `strict=false`
+the answer's `notes` names the value that went out unchecked. Which browsers the schema names
+depends on the app: read again after an engine update, it named the one that had been missing.
 
 ## What the API does not give
 

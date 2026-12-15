@@ -9,12 +9,12 @@ settings. Another version of the app, another language or another site may behav
 | --- | --- |
 | Creating, reading, editing and deleting a stopped task | Every mode of every site, on Windows and on macOS: 219 of 222 modes created (the other three need an account the instance did not have), every value read back as sent, 217 edits held. |
 | The same settings as the app's own form stores | 256 tasks made in the app were copied through the connector: 1,121 of 1,128 settings stored exactly alike. |
-| Starting and stopping | 200 of the 222 modes were started and stopped, with products that do not exist. None said "Corrupted Task Data" once a list of discount codes was written in the app's form; none ran on after its stop. |
+| Starting and stopping | 210 of the 222 modes were started and stopped: 200 with products that do not exist, and 10 that make an account, reset a password or sign up to a newsletter, run for real. None said "Corrupted Task Data" once a list of discount codes was written in the app's form; none ran on after its stop. |
 | A purchase | One Target task made and started through the connector: declined once, then an order. |
 | A sign-in and a draw | One Target task signed in with an emailed code and entered a draw. |
 | Shape harvesters | Listed, started, stopped, changed, one more made inside an existing group, deleted. |
-| Not started | 22 modes that make or change something real whatever the product is (an account, a password, a newsletter), or that need an account the instance did not have. |
-| Not tested | Captcha harvesters. `clear_account_cookies` and `install_update` beyond their previews. Other versions of the app, other languages. |
+| Not started | 12 modes: 7 that make an account, 2 that reset a password, and 3 that need an account the instance did not have. |
+| Not tested | Captcha harvesters. `clear_account_cookies` and `install_update` beyond their previews. Whether a task uses the price limit of a product in a tag group. A Target `login` task that signs in. Other versions of the app, other languages. |
 
 ## In full
 
@@ -125,6 +125,10 @@ the app on Windows unless it says macOS:
   Ban (Init OTP Login)" again and again ("retrying in 2s", later "in 8s") for as long as it
   ran, in two runs, and the connector's hint for that came with the first status. Five minutes
   later the same two harvesters served the checkout above, which needed no sign-in.
+- **A task of a mode the schema no longer lists, started:** one such task was started by id and
+  stopped a second later. `start_tasks` answered with a plain success; the task's status was
+  "Invalid Mode" (type `ERROR`, not running), and its log held three lines: "Starting", "Invalid
+  Mode", "Stopped". Whether such a task runs again once its mode is changed was not tried.
 - **Starting the rest:** 68 more modes were started the same way, with a product, an address or
   an event that does not exist, no account where the mode allows none, and a stop after 8
   seconds: the 33 that watch with a profile, and 35 that enter a draw, a raffle or a queue,
@@ -136,9 +140,17 @@ the app on Windows unless it says macOS:
   without a profile or an account (its `uiParams` say `requiredWithoutAccount`), and a date a
   mode marks as required is refused by the API when missing, with the field's name. (Versions
   up to 0.3.0 counted all three as things the schema does not say.)
-- **Not started:** 22 of the 222 modes. 19 make or change something real whatever the product
-  is (14 make an account, 4 reset a password, 1 signs up to a newsletter), and 3 need an account
-  of a site the instance had none for. For these, the comparison with tasks made in the app is
+- **Modes that make something real whatever the product is** (macOS): 10 of the 19 were run to
+  their end, each as one task made, started, watched, stopped and deleted through the connector,
+  with one profile and the password field left empty. Four made an account, which was then in
+  the app's account list, and the newsletter sign-up succeeded. Two reset the password of a
+  saved account with a code from its e-mail; the account then showed as signed in. Two ended by themselves because
+  the site already had an account for each of the four profiles tried ("Account Already Exists",
+  worded so that a flagged proxy or address can be the cause too). One waited four minutes for
+  a code by e-mail that did not come, and was stopped. With `otpInput` set to AYCD a status can
+  still read "Waiting for IMAP Code"; in one such task the code arrived and the account was made.
+- **Not started:** 12 of the 222 modes: 7 that make an account, 2 that reset a password, and 3
+  that need an account of a site the instance had none for. For these, the comparison with tasks made in the app is
   the only check there is: in a second, deeper run 274 tasks of seven such modes were copied,
   and all 758 settings were stored the same.
 - **A site the list leaves out** (`ShapeV2`): the app makes no task group for it through the API,
@@ -167,9 +179,25 @@ the app on Windows unless it says macOS:
   with `edit_tasks` (browser, cookies per task, proxy group: all three were stored) and
   deleted. `create_task_group` for that site was refused by the app (`Unknown site`). One
   harvester held a browser the schema's choices do not name, chosen in the macOS app; to set
-  such a value, pass `strict=false`. Not looked at: whether the app's Harvesters tab shows a
+  such a value, pass `strict=false`. (Read again after an engine update, the schema's choices
+  named that browser.) Not looked at: whether the app's Harvesters tab shows a
   harvester task made through the API, and captcha harvesters. The API gives no count of a
   harvester's cookies and has no call to clear them.
+- **The look at the harvesters after a start** (macOS; `start_tasks` and `restart_tasks` say
+  under `hints` when no Shape harvester for the site of the tasks is running): only its reading
+  part was run against the instance, and nothing was started for it. The schemas of the two
+  harvester sites named the sites a harvester can be made for: Target and Bandai in one, Target
+  and SportchekCa in the other. With no harvester running, the ten harvester groups were read
+  in under five seconds and the answer was that none runs for Target; for a site no harvester
+  can be made for, nothing was read. A start followed by the look was run against a mocked
+  API only (the connector's own tests), and so was the case of a harvester that runs.
+- **Target's `login` mode:** started once, among "the rest" above, with a profile and no
+  account named. It said "Account Not Found" at once. Its schema takes an account, the OTP
+  input, a delay, a start and an end time, and two switches without a description
+  (`addAddress`, `addPayment`). A `login` task that signs an account in was not run.
+  Stellar's guide says that a login task alone does not make a harvester produce cookies, and
+  advises starting a shipping or pickup task first
+  ([Harvesters](https://github.com/hobbes-x/stellar-aio-mcp/wiki/Harvesters)).
 - **A task that signed in and entered a draw:** the same kind of task (a Target `draw` task made
   through the connector with a profile, no account and the OTP input `AYCD`) was started in the
   app while a Shape harvester ran. The app found the account by the profile, waited a minute for
@@ -182,9 +210,30 @@ the app on Windows unless it says macOS:
 - **A switch that one store has** (Shopify's "Add Membership?", `mattel-rlc-confirm`): a task
   made in the app with the box ticked holds a plain `true`, and the club in a field of its own.
   Copied through the connector, all eleven settings of that task were stored the same.
-- **A kind of field whose form is not verified** (`sendAs` says so): one site-specific switch of
-  Shopify (`stanley-cashback-confirm`, "Use Rakuten?"), which the app offered for none of the
-  stores it listed. Its value is sent as given.
+- **Another switch that one store has** (Shopify's "Use Rakuten?", `stanley-cashback-confirm`),
+  checked the other way round (macOS): the app's form had offered it for none of the stores it
+  listed, so a stopped task was made through the connector for the store the switch is named
+  after, with a plain `true`. Opened in the app, the task showed the box ticked, and its
+  setting read back as `true` afterwards. A task made in the app for another store held an
+  empty text for it. So the switch is written as true or false, like the one above, and every
+  kind of field in the schemas seen now has a verified form; `sendAs` says "not verified" only
+  for a kind a later schema may bring. Not tried: a start with the switch on (Stellar's guide
+  says Rakuten needs a token set in the app), and whether a `true` is kept on a task for
+  another store, which is why the check that comes with the package leaves the switch out.
+- **A pattern for a text** (Shopify's Price Check): the schema names one, and the API sends it
+  empty, on Windows and on macOS, so no text could be checked against it
+  ([How settings are checked](https://github.com/hobbes-x/stellar-aio-mcp/wiki/How-settings-are-checked)). The
+  check of a pattern that arrives as text is covered by the connector's own tests only.
+- **Keys of a status that the API's description does not list:** on the status of the Target
+  task that went through checkout, read seconds after its start, `cartEvents` and
+  `declineEvents` were seen, by name; what they held was not recorded. Fifteen statuses of
+  stopped tasks read later held neither. `group_statuses` passes both on as the API gives
+  them, when they hold anything, and `checkoutEvents` with them should it come (a name of the
+  same pattern, in nothing that was recorded). One more such key was seen on three of those
+  fifteen (`isWaitingForImap`); it is not passed on, like any other key the description does
+  not list.
+- **A tag product's price limit:** the app keeps `maxPrice` on a product of a tag group
+  (above). Whether a task that follows the group honours it was not tested, for any site.
 - **Left to the app:** an app-made task also holds a few settings its schema does not list
   (`cartSchedulerStart: 0` on every mode, an IMAP session beside an OTP choice). The connector
   does not write them, and the tasks it made started all the same.

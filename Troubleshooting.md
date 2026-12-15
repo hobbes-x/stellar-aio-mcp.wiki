@@ -49,7 +49,7 @@ Nothing is sent when a call is refused, and the answer says what to change.
 | The answer says | Why |
 | --- | --- |
 | "... has no argument ..." | The tool has no argument of that name, and the answer names the ones it has. The MCP SDK would drop it without a word, and a filter or a setting would seem to have been applied. |
-| A field name, a choice or a mode is not known | A task's settings are looked up in the site's schema before anything is sent ([How settings are checked](https://github.com/hobbes-x/stellar-aio-mcp/wiki/How-settings-are-checked)). The answer names the nearest field or lists the choices. For an app that is newer than its schema, `strict=false` sends them as given. |
+| A field name, a choice or a mode is not known | A task's settings are looked up in the site's schema before anything is sent ([How settings are checked](https://github.com/hobbes-x/stellar-aio-mcp/wiki/How-settings-are-checked)). The answer names the nearest field or lists the choices. For an app that is newer than its schema, or for a choice the app offers and its schema does not list, `strict=false` sends them as given, and `notes` names what went out unchecked. |
 | "No such profile on the instance", "No such account on the instance" | The API would store any id, and the task would start without what was meant. Take the id from `list_profile_groups` or `list_account_groups`. |
 | "... task groups are named '...'" | Several groups have that name. Give the id, or `Site/name`. |
 | "More than 10 tasks: also give their group" | Tasks given by id alone are started ten at most a call. With their group they go in one request. |
@@ -60,6 +60,7 @@ Nothing is sent when a call is refused, and the answer says what to change.
 | Status | What it means | What to do |
 | --- | --- | --- |
 | "Start Failed - Corrupted Task Data" | A setting is stored in a form the app cannot run. Seen: a list of discount codes stored as plain text. | Make the task with `create_tasks`, which writes the app's form. After `strict=false`, or for a field whose `sendAs` says "not verified", compare with a task made in the app (`get_task`). |
+| "Invalid Mode" | The task is of a mode the site no longer has (the app keeps such tasks). The start is taken without an error, and the task does not run. | `site_schema(site)` lists the modes the site has now. `group_statuses` says so under `hints`. |
 | "Account Not Found" | The mode needs an account and the app found none: the task names none, and no saved account has the profile's email. | Name an account (`account_ids`), or add one in the app for that email. |
 | "No Tags Found!" | The task follows a tag group, and the group is empty. | Add a product to the group, then start the task. |
 | "Crashed - Restart Task" | Seen on modes that were started without a profile although their schema marks it optional. | Give the task a profile. |
@@ -79,6 +80,10 @@ https://guides.stellaraio.com/stellar
 - **An instance is not in the list.** A closed app is not listed.
 - **A task has no status.** Tasks that have not run since the app started have none, and
   `group_statuses` leaves them out.
+- **A start came back with `hints`.** The tasks were started. The hint says that no Shape
+  harvester for their site was running when the connector looked, or that it could not find
+  out; do not send the start again because of it.
+  [Harvesters](https://github.com/hobbes-x/stellar-aio-mcp/wiki/Harvesters) says what to do.
 - **`list_task_groups` with `only_running` says groups are left.** One call reads at most 50
   groups, because the API allows 60 status reads a minute. The answer gives the `after` to go on
   with.

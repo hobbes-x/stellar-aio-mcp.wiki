@@ -34,7 +34,8 @@ The table follows the API's own description of each call. Two tools read more th
 row: `create_tasks` and `edit_tasks` look up the profiles, the proxy groups and the accounts a
 task names, so they also read with `read`, and with `accounts` when an account is named.
 `group_statuses` names the account a task is using when the key has `accounts`, and gives the
-account's id when it has not.
+account's id when it has not. After a start, `start_tasks` and `restart_tasks` look at the Shape
+harvesters, which is a read (`read`).
 
 A key with only `read` and `orders` gives a connector that can look but not change anything.
 Start with that, and add scopes when you want it to act. Delete a key in the app to revoke it at
@@ -139,7 +140,7 @@ uvx keeps the version it fetched first. To move to another, change the argument 
 configuration and restart the client:
 
 - `stellar-aio-mcp@latest` runs the newest version at every start.
-- `stellar-aio-mcp==0.3.2` runs that version until you change it.
+- `stellar-aio-mcp==0.4.0` runs that version until you change it.
 
 Read [what changed](https://github.com/hobbes-x/stellar-aio-mcp/blob/main/CHANGELOG.md) first:
 this is a tool that can start tasks.

@@ -11,6 +11,7 @@ So `create_tasks` and `edit_tasks` look every field up in the site's schema befo
 | --- | --- |
 | A field name the mode does not have | Refused. The answer names the nearest field and lists them all. |
 | A value of a `list` or `multilist` field that is not one of its choices | Refused, with the choices. Case does not matter. |
+| A text that does not match the `pattern` of its field | Refused, with the schema's own message (`patternError`), when the schema gives the pattern as text. The one field seen with a pattern comes with an empty one: its text is sent, with a note (below). |
 | A number given as text, yes or no given as text, a product id given as a number | Put in the form the app's own form stores (`3000`, `true`, `"12345678"`). |
 | Something that cannot be what the field takes (`"soon"` for a number) | Refused. |
 | An entry of a `tags` field (a product id, a discount code) | Written as the option object the app's form stores. The API does this for a product list only; any other list it stores as given, and the app does not start a task that holds one as plain text. |
@@ -28,10 +29,25 @@ So `create_tasks` and `edit_tasks` look every field up in the site's schema befo
 Nothing is sent when anything is refused, and one answer names every problem. What was changed or
 filled in comes back as `notes`. `site_schema(site, mode)` says how to write each field (`sendAs`).
 
-The forms were read from tasks made in the app itself. For two site-specific switches of Shopify
-no such task was at hand; `sendAs` says "not verified" for them, their values are sent as given,
-and a note says so. `strict=false` sends unknown names, choices, modes and forms as given, for an
-app that is newer than its schema.
+The forms were read from tasks made in the app itself. One was checked the other way round:
+Shopify's "Use Rakuten?" was set through the connector and then looked at in the app
+([What was tested](https://github.com/hobbes-x/stellar-aio-mcp/wiki/What-was-tested)). With that, every kind of
+field in the schemas seen has a verified form. Should a later schema bring a kind the connector
+does not know, `sendAs` says "not verified" for it, its value is sent as given, and a note says
+so. `strict=false` sends unknown names, choices, modes and forms as given, for an app that is
+newer than its schema. Nothing is refused then, so `notes` names what went out that the schema
+does not describe: a name it does not have, a choice it does not list, a text its pattern
+refuses.
+
+One field has a pattern: Shopify's Price Check (`priceCheck`), in two modes. The API sends that
+pattern as an empty object (`{}`), which is what a regular expression of JavaScript becomes in
+JSON, so there is nothing to check a text against. Only the message of the app's form
+(`patternError`, "Must be a price range like 100-500") says what is wanted. Such a text is sent
+as given, with a note that passes the message on, and `site_schema` puts the message in
+`sendAs`. A pattern that does arrive as text, bare or written `/.../flags`, is checked: a text
+it does not match is refused with the schema's message, and one that Python cannot compile is
+passed over like the empty one. That part was not run against a real instance, because no
+schema seen gives a pattern as text.
 
 The forms of times and dates were read on a US-English computer, from one task each. No task
 made in the app held an hour of one digit, so the app was asked by starting tasks: with a start
@@ -62,9 +78,13 @@ The schema is not the whole app. Seen on a real instance:
 - An instance can hold tasks of a mode its schema no longer lists (one was seen). The
   app refuses a new task of such a mode (`Unknown mode`). `edit_tasks` still changes such a task,
   and checks the change against the site's listed modes and against what the tasks hold (see the
-  table above); `strict=false` sends it as given.
+  table above); `strict=false` sends it as given. Started, such a task does not run: the start
+  is taken without an error, and the task says "Invalid Mode" within a second (seen on one task).
 
 Products of a tag group are put in the form the API takes too (`sku` as text, `maxPrice` and `qty`
 as numbers), and a key it does not know is refused. The app keeps only the product fields the site
 of the group uses: a group for Target keeps the title and the price limit, not the quantity, and
-so did a group made for every site.
+so did a group made for every site. Kept is not the same as used. No mode of Target has a price
+limit among its own settings (22 other sites have a `maxPrice` setting, Amazon and Walmart among
+them), and whether a task that follows a tag group honours a product's `maxPrice` was not tested,
+for Target or for any other site.

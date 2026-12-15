@@ -67,7 +67,10 @@ go on.
 `group_statuses` can wait up to 30 seconds before it reads (`wait_seconds`): a model cannot wait
 between two calls, and right after a start the tasks say little. For a task that is using an
 account it names the account (`account`: id, name, email, group), which is the only place where
-the account of a task made without one shows.
+the account of a task made without one shows. A status can also carry `cartEvents`,
+`checkoutEvents` and `declineEvents`. The API's description does not list them; two of the names
+were seen on the status of a running task, and what they hold was not recorded, so they are
+passed on as the API gives them.
 
 `task_log` gives the log lines of one task, newest first. `group_log_summary` gives the most
 frequent lines of a whole group between two moments: what the group is stuck on, without
@@ -114,14 +117,19 @@ tasks every 2,500 ms, say). It returns as soon as the app has taken the command,
 with `group_statuses` and `wait_seconds=10`, and read what the tasks say. Start one task of a
 new kind before you start a hundred.
 
+A start or a restart of tasks of a site that uses Shape harvesters (Target, Bandai, SportChekCa)
+also says, under `hints`, when no harvester for that site is running. The tasks are started all
+the same. [Harvesters](https://github.com/hobbes-x/stellar-aio-mcp/wiki/Harvesters) says what the look costs.
+
 ## Tag groups
 
 A tag group is a list of products that tasks share. `create_tag_group` makes one, for one site
 or, with no site given, for every site. `add_tag_products` adds products, `tag_group_products`
 lists them, and `delete_tag_products` and `replace_tag_products` take them out after a preview.
 A product needs `sku`; `title`, `maxPrice`, `offerId` and `qty` are optional, and the app keeps
-only the ones the site of the group uses. The API cannot rename or delete a tag group: that is
-done in the app.
+only the ones the site of the group uses. That the app keeps a product's `maxPrice` does not
+show that a task uses it: whether a task that follows the group honours the limit was not
+tested. The API cannot rename or delete a tag group: that is done in the app.
 
 ## Checkouts and declines
 
