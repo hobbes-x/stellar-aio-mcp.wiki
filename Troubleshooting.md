@@ -78,6 +78,11 @@ https://guides.stellaraio.com/stellar
 ## It looks wrong, and is not
 
 - **An instance is not in the list.** A closed app is not listed.
+- **An update stays "ready"** (`check_update`). It has been downloaded and is not installed: the
+  app installs it when someone clicks Install & Restart, or when it starts again. Seen on macOS:
+  the main window was gone, only captcha harvester windows showed, and closed ones reopened.
+  Quitting the app (Force Quit) and opening it again installed the update. Then start the tasks
+  you want again.
 - **A task has no status.** Tasks that have not run since the app started have none, and
   `group_statuses` leaves them out.
 - **A start came back with `hints`.** The tasks were started. The hint says that no Shape

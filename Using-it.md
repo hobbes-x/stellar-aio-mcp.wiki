@@ -144,6 +144,24 @@ app accepts one a minute and removes its oldest ones beyond the number it keeps.
 restore or delete a backup. `check_update` makes the app look for updates and installs nothing.
 `install_update` installs them after a preview, and the instance restarts.
 
+An update through the API takes these steps:
+
+1. Stop the running tasks with `stop_tasks`. The install is refused while tasks run.
+   `install_update` without `confirm` names the groups that have running tasks. `force=true`
+   stops them instead; they come back after the restart only if the app's setting Auto-Start
+   Tasks on Restart says so, and tasks stopped by a forced install were seen to stay stopped.
+2. Close the captcha harvesters in the app (Close All Harvesters). They are not in the API, and
+   they stayed open while an install waited.
+3. `install_update` with `confirm=true`. It watches the update state for up to 30 seconds and
+   says `installedNow` only when the instance reports the new versions.
+4. If it is not installed by then, read `check_update`. "ready" means downloaded and not
+   installed: the app installs it at a click on Install & Restart in its window, or when it is
+   quit and opened again. The API can do neither.
+5. Once the instance is back on the new version, start the tasks you want again.
+
+Trust `check_update` over `updateAvailable` in `list_instances`, which was seen to stay true
+after an install.
+
 ## Harvesters
 
 Shape harvesters are listed with `list_harvesters`, and started, stopped and changed with the

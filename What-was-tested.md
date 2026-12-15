@@ -14,7 +14,8 @@ settings. Another version of the app, another language or another site may behav
 | A sign-in and a draw | One Target task signed in with an emailed code and entered a draw. |
 | Shape harvesters | Listed, started, stopped, changed, one more made inside an existing group, deleted. |
 | Not started | 12 modes: 7 that make an account, 2 that reset a password, and 3 that need an account the instance did not have. |
-| Not tested | Captcha harvesters. `clear_account_cookies` and `install_update` beyond their previews. Whether a task uses the price limit of a product in a tag group. A Target `login` task that signs in. Other versions of the app, other languages. |
+| An update | One install through the API, with `force` while tasks ran (macOS): downloaded, then stayed "ready" until the app was quit and opened again (In full). |
+| Not tested | Captcha harvesters. `clear_account_cookies` beyond its preview. An install with no task running and the captcha harvesters closed. Whether a task uses the price limit of a product in a tag group. A Target `login` task that signs in. Other versions of the app, other languages. |
 
 ## In full
 
@@ -206,7 +207,17 @@ the app on Windows unless it says macOS:
   macOS. On Windows, shortly before, every sign-in of that task had ended in "Shape Ban"; the
   task was the same, the computer and its harvester were not. It is the one task so far that
   did what it was made for on a real site.
-- **Run only as far as their previews:** `clear_account_cookies` and `install_update`.
+- **Run only as far as its preview:** `clear_account_cookies`.
+- **An update through the API** (macOS; app 4.1.1 to 4.1.2, engine 9.1.19 to 9.1.22): sent with
+  `force=true` while hundreds of tasks ran in one group. The tasks stopped, their logs ended, and
+  the state went to "ready": both updates downloaded. Then nothing for an hour: no error, no
+  restart, the old versions, and a second install call changed nothing. The app's main window
+  had closed; its captcha harvester windows stayed open, showed "Solving Captcha", and reopened
+  when closed, while every task group read as stopped. Quitting the app (Force Quit) and opening
+  it again installed both updates. The stopped tasks were not started again. Stellar's guide says
+  that after the download the app asks for a click on Install & Restart, which the API cannot
+  give. Not tried: an install with no task running and the captcha harvesters closed, which is
+  the order the wiki now gives (Using it).
 - **A switch that one store has** (Shopify's "Add Membership?", `mattel-rlc-confirm`): a task
   made in the app with the box ticked holds a plain `true`, and the club in a field of its own.
   Copied through the connector, all eleven settings of that task were stored the same.
